@@ -1,11 +1,13 @@
-import type { FighterId } from '../data/roster';
+import type { FighterId, SfxProfile } from '../data/roster';
 
 export const STAGE_CHANNEL_NAME = 'robowars-stage';
-export const STAGE_STORAGE_KEY = 'robowars-stage-state-v4';
+export const STAGE_STORAGE_KEY = 'robowars-stage-state-v6';
 export const STAGE_NAME = 'SNOWY CYBERPUNK BRIDGE';
 
-export const ANNOUNCE_BASE_MS = 1100;
-export const ANNOUNCE_FINISHER_MS = 1300;
+export const ANNOUNCE_BASE_MS = 600;
+export const ANNOUNCE_FINISHER_MS = 1100;
+
+export type OutputEngine = 'web_3d' | 'ue5_remote';
 
 export type MatchPhase = 'SELECT' | 'INTRO' | 'FIGHT' | 'FINISHER' | 'VICTORY';
 
@@ -52,13 +54,23 @@ export interface StageState {
   finisherStartedAt: number | null;
   arenaLighting: ArenaLightingMode;
   idleStyle: IdleStyle;
-  announcerEnabled: boolean;
+  sfxEnabled: boolean;
+  sfxVolume: number;
+  outputEngine: OutputEngine;
   updatedAt: number;
 }
 
 export type StageMessage =
   | { type: 'STATE_SYNC'; payload: StageState; senderId: string; sentAt: number }
   | { type: 'SFX_TRIGGER'; key: SfxKey; senderId: string; sentAt: number }
+  | {
+      type: 'SFX_COMBAT_TEST';
+      kind: 'base_hit' | 'ko_impact';
+      profile: SfxProfile;
+      fighterId?: FighterId;
+      senderId: string;
+      sentAt: number;
+    }
   | { type: 'ARENA_HELLO'; senderId: string; sentAt: number }
   | { type: 'ARENA_HEARTBEAT'; senderId: string; phase: MatchPhase; sentAt: number }
   | { type: 'ARENA_BYE'; senderId: string; sentAt: number }
@@ -87,7 +99,9 @@ export const INITIAL_STAGE_STATE: StageState = {
   finisherStartedAt: null,
   arenaLighting: 'reactive',
   idleStyle: 'basic_clip',
-  announcerEnabled: true,
+  sfxEnabled: true,
+  sfxVolume: 85,
+  outputEngine: 'web_3d',
   updatedAt: Date.now(),
 };
 
@@ -172,10 +186,16 @@ export function loadPersistedState(): StageState {
         typeof parsed.finisherStartedAt === 'number' ? parsed.finisherStartedAt : null,
       arenaLighting: parsed.arenaLighting ?? INITIAL_STAGE_STATE.arenaLighting,
       idleStyle: parsed.idleStyle ?? INITIAL_STAGE_STATE.idleStyle,
-      announcerEnabled:
-        typeof parsed.announcerEnabled === 'boolean'
-          ? parsed.announcerEnabled
-          : INITIAL_STAGE_STATE.announcerEnabled,
+      sfxEnabled:
+        typeof parsed.sfxEnabled === 'boolean'
+          ? parsed.sfxEnabled
+          : INITIAL_STAGE_STATE.sfxEnabled,
+      sfxVolume:
+        typeof parsed.sfxVolume === 'number' && Number.isFinite(parsed.sfxVolume)
+          ? Math.max(0, Math.min(100, Math.round(parsed.sfxVolume)))
+          : INITIAL_STAGE_STATE.sfxVolume,
+      outputEngine:
+        parsed.outputEngine === 'ue5_remote' ? 'ue5_remote' : INITIAL_STAGE_STATE.outputEngine,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
     };
   } catch {

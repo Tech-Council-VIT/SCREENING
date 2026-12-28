@@ -77,6 +77,77 @@ export function FighterEmblem({ fighterId, accentHex, className = 'w-10 h-10' }:
           <circle cx="32" cy="32" r="2.6" fill="#ecfccb" />
         </>
       )}
+
+      {fighterId === 'crimson_sovereign' && (
+        <>
+          <path d="M32 6 L40 20 L58 14 L46 34 L54 50 L32 44 L10 50 L18 34 L6 14 L24 20 Z" stroke={accentHex} strokeWidth="2.4" fill={`${accentHex}22`} />
+          <circle cx="32" cy="30" r="8" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.2" />
+          <path d="M32 16 L36 30 L32 40 L28 30 Z" fill="#fef08a" />
+        </>
+      )}
+
+      {fighterId === 'frost_colossus' && (
+        <>
+          <polygon points="32,4 54,18 54,46 32,60 10,46 10,18" stroke={accentHex} strokeWidth="2.5" fill={`${accentHex}1c`} />
+          <line x1="32" y1="8" x2="32" y2="56" stroke="#e0f2fe" strokeWidth="2.2" />
+          <line x1="12" y1="20" x2="52" y2="44" stroke={accentHex} strokeWidth="2.2" />
+          <line x1="52" y1="20" x2="12" y2="44" stroke={accentHex} strokeWidth="2.2" />
+          <polygon points="32,20 42,32 32,44 22,32" fill="#e0f2fe" opacity="0.9" />
+        </>
+      )}
+
+      {fighterId === 'amethyst_wraith' && (
+        <>
+          <circle cx="32" cy="28" r="18" stroke={accentHex} strokeWidth="2.5" fill="#0b0514" />
+          <circle cx="32" cy="28" r="10" fill={accentHex} opacity="0.35" />
+          <path d="M18 46 L26 24 L32 58 L38 24 L46 46" stroke="#e9d5ff" strokeWidth="2.2" strokeLinejoin="round" />
+          <circle cx="32" cy="28" r="3.5" fill="#f8fafc" />
+        </>
+      )}
+
+      {fighterId === 'cyber_oni' && (
+        <>
+          <path d="M14 14 L22 24 H42 L50 14 L46 30 L52 44 L32 58 L12 44 L18 30 Z" stroke={accentHex} strokeWidth="2.5" fill={`${accentHex}20`} />
+          <polygon points="20,30 30,33 22,37" fill="#fef08a" />
+          <polygon points="44,30 34,33 42,37" fill="#fef08a" />
+          <path d="M22 46 L28 42 L32 46 L36 42 L42 46" stroke="#38bdf8" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        </>
+      )}
+
+      {fighterId === 'chrome_kinetic' && (
+        <>
+          <polygon points="32,4 58,32 32,60 6,32" stroke="#cbd5e1" strokeWidth="2.4" fill={`${accentHex}16`} />
+          <path d="M12 32 H52" stroke={accentHex} strokeWidth="3" />
+          <polygon points="24,18 36,32 24,46" stroke={accentHex} strokeWidth="2.2" fill="none" />
+          <polygon points="34,18 46,32 34,46" stroke="#f8fafc" strokeWidth="2.2" fill="none" />
+        </>
+      )}
+
+      {fighterId === 'solar_centurion' && (
+        <>
+          <circle cx="32" cy="32" r="14" stroke={accentHex} strokeWidth="2.6" fill={`${accentHex}26`} />
+          <line x1="32" y1="4" x2="32" y2="14" stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="32" y1="50" x2="32" y2="60" stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="4" y1="32" x2="14" y2="32" stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="50" y1="32" x2="60" y2="32" stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="12" y1="12" x2="20" y2="20" stroke={accentHex} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="52" y1="12" x2="44" y2="20" stroke={accentHex} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="12" y1="52" x2="20" y2="44" stroke={accentHex} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="52" y1="52" x2="44" y2="44" stroke={accentHex} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="32" cy="32" r="5" fill="#fef9c3" />
+        </>
+      )}
+
+      {fighterId === 'twin_inferno' && (
+        <>
+          <path d="M10 18 L24 10 L32 22 L40 10 L54 18 L48 48 L32 58 L16 48 Z" stroke={accentHex} strokeWidth="2.5" fill={`${accentHex}22`} />
+          <circle cx="22" cy="26" r="5" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.2" />
+          <circle cx="42" cy="26" r="5" fill="#0f172a" stroke="#f59e0b" strokeWidth="2.2" />
+          <path d="M22 36 L32 48 L42 36" stroke="#fde047" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <circle cx="22" cy="26" r="2" fill="#fde047" />
+          <circle cx="42" cy="26" r="2" fill="#fde047" />
+        </>
+      )}
     </svg>
   );
 }

@@ -172,7 +172,7 @@ function GlbFighterRig({
         if ((obj as THREE.Bone).isBone) {
           bones += 1;
           const bName = obj.name || '';
-          if (!foundChest && /^(chest|spine2?|upperchest|torso)$/i.test(bName)) {
+          if (!foundChest && /^(chest|spine_?0?2|spine|upperchest|torso)$/i.test(bName)) {
             foundChest = obj;
           }
           if (!foundHandR && /^(hand[._]?r|righthand|weapon|whip_bone_01)$/i.test(bName)) {
@@ -272,17 +272,26 @@ function GlbFighterRig({
       findClip(
         names,
         fighter.clips.idle,
-        /^(basic|idle)$|idle|basic|loop|stand|breath|combat/i,
+        /^(basic|idle|stance)$|idle|basic|stance|loop|stand|breath|combat/i,
         0,
       ),
     [names, fighter.clips.idle],
+  );
+  const baseClip = useMemo(
+    () =>
+      findClip(
+        names,
+        fighter.clips.base,
+        /^base$|_base$|attack|strike|combo/i,
+      ) ?? idleClip,
+    [names, fighter.clips.base, idleClip],
   );
   const finisherClip = useMemo(
     () =>
       findClip(
         names,
         fighter.clips.finisher,
-        /^finisher$|finisher|special|ult|super|attack|strike|combo/i,
+        /^finisher$|_finisher$|finisher|special|ult|super/i,
         names.length > 1 ? 1 : 0,
       ),
     [names, fighter.clips.finisher],
@@ -292,7 +301,7 @@ function GlbFighterRig({
       findClip(
         names,
         fighter.clips.defeat,
-        /^defeat$|defeat|ko|knock|hit|death|fall|down/i,
+        /^defeat$|_defeat$|defeat|ko|knock|hit|death|fall|down/i,
       ),
     [names, fighter.clips.defeat],
   );
@@ -303,9 +312,9 @@ function GlbFighterRig({
       `[FighterStage3D] ${side} (${fighter.id}) bones=${boneCount} clips:`,
       names,
       '→ mapped:',
-      { basic: idleClip, finisher: finisherClip, defeat: defeatClip },
+      { basic: idleClip, base: baseClip, finisher: finisherClip, defeat: defeatClip },
     );
-  }, [fighter.id, side, boneCount, names, idleClip, finisherClip, defeatClip]);
+  }, [fighter.id, side, boneCount, names, idleClip, baseClip, finisherClip, defeatClip]);
 
   // Unified sequential 6-beat animation intent — preserves LoopOnce playback across transitions
   const isDefeatedNow =
@@ -415,9 +424,10 @@ function GlbFighterRig({
 
     if (animIntent === 'basic_once') {
       stopLoopOnceClips(null);
-      if (!idleClip || !actions[idleClip]) return;
-      fadeOutOthers(idleClip, 0.12);
-      const next = actions[idleClip];
+      const targetName = baseClip ?? idleClip;
+      if (!targetName || !actions[targetName]) return;
+      fadeOutOthers(targetName, 0.1);
+      const next = actions[targetName];
       next.reset();
       next.enabled = true;
       next.paused = false;
@@ -425,11 +435,11 @@ function GlbFighterRig({
       next.setEffectiveWeight(1);
       next.setLoop(THREE.LoopOnce, 1);
       next.clampWhenFinished = true;
-      next.fadeIn(0.12).play();
+      next.fadeIn(0.1).play();
       mixer.update(0);
-      currentClipRef.current = idleClip;
+      currentClipRef.current = targetName;
       console.info(
-        `[FighterStage3D] ${side} (${fighter.id}) ▶ ${aftermathBeat} single clip: "${idleClip}"`,
+        `[FighterStage3D] ${side} (${fighter.id}) ▶ ${aftermathBeat} base clip: "${targetName}"`,
       );
       return;
     }
@@ -470,7 +480,7 @@ function GlbFighterRig({
       currentClipRef.current = idleClip;
       console.info(`[FighterStage3D] ${side} (${fighter.id}) ▶ BREATHE stance posed from "${idleClip}"`);
     }
-  }, [actions, names, idleClip, finisherClip, defeatClip, animIntent, triggerKey, fighter.id, side, mixer, aftermathBeat]);
+  }, [actions, names, idleClip, baseClip, finisherClip, defeatClip, animIntent, triggerKey, fighter.id, side, mixer, aftermathBeat]);
 
   // Trigger ~100ms hitstop slow-mo freeze-bite on impact frame
   useEffect(() => {

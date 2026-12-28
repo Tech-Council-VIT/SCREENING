@@ -322,6 +322,8 @@ function createAcidDomeMaterial(): THREE.ShaderMaterial {
     uniforms: {
       uTime: { value: 0 },
       uOpacity: { value: 0 },
+      uColorA: { value: new THREE.Color('#bef264') },
+      uColorB: { value: new THREE.Color('#65a30d') },
     },
     vertexShader: /* glsl */ `
       varying vec3 vNormalW;
@@ -338,6 +340,8 @@ function createAcidDomeMaterial(): THREE.ShaderMaterial {
     fragmentShader: /* glsl */ `
       uniform float uTime;
       uniform float uOpacity;
+      uniform vec3 uColorA;
+      uniform vec3 uColorB;
       varying vec3 vNormalW;
       varying vec3 vViewDir;
       varying vec2 vUv;
@@ -347,7 +351,7 @@ function createAcidDomeMaterial(): THREE.ShaderMaterial {
         float caustic = fbm(vec2(vUv.x * 12.0 + uTime * 2.1, vUv.y * 8.0 - uTime * 3.4));
         float rimBase = smoothstep(0.32, 0.0, vUv.y);
         float alpha = (fres * 0.85 + caustic * 0.28 + rimBase * 0.35) * uOpacity;
-        vec3 col = mix(vec3(0.32, 0.86, 0.08), vec3(0.84, 1.0, 0.32), clamp(fres + caustic * 0.4, 0.0, 1.0)) * 2.15;
+        vec3 col = mix(uColorB, uColorA, clamp(fres + caustic * 0.4, 0.0, 1.0)) * 2.15;
         gl_FragColor = vec4(col * alpha, alpha);
       }
     `,
@@ -630,6 +634,109 @@ export function FinisherVfx3D({
     };
   }, []);
 
+  // Dynamically tint reusable shader/material groups to match all 13 fighters' palettes
+  useEffect(() => {
+    if (!winner) return;
+    const accent = winner.accentHex;
+    const secondary = winner.secondaryHex;
+
+    // Arc / Phoenix Crescent group (arc_vanguard, crimson_sovereign)
+    if (winner.id === 'arc_vanguard') {
+      resources.arcAuraInner.uniforms.uColorA.value.set('#38bdf8');
+      resources.arcAuraInner.uniforms.uColorB.value.set('#06b6d4');
+      resources.arcAuraOuter.uniforms.uColorA.value.set('#0284c7');
+      resources.arcAuraOuter.uniforms.uColorB.value.set('#1e3a8a');
+      resources.arcSlashMat.uniforms.uColorCore.value.set('#e0f2fe');
+      resources.arcSlashMat.uniforms.uColorEdge.value.set('#06b6d4');
+      if (arcFloorRingMatRef.current) arcFloorRingMatRef.current.color.set('#38bdf8');
+    } else if (winner.id === 'crimson_sovereign') {
+      resources.arcAuraInner.uniforms.uColorA.value.set(secondary);
+      resources.arcAuraInner.uniforms.uColorB.value.set(accent);
+      resources.arcAuraOuter.uniforms.uColorA.value.set(accent);
+      resources.arcAuraOuter.uniforms.uColorB.value.set('#7f1d1d');
+      resources.arcSlashMat.uniforms.uColorCore.value.set('#fef3c7');
+      resources.arcSlashMat.uniforms.uColorEdge.value.set(accent);
+      if (arcFloorRingMatRef.current) arcFloorRingMatRef.current.color.set(accent);
+    }
+
+    // Void / Portal Beam group (void_striker, amethyst_wraith, solar_centurion)
+    if (winner.id === 'void_striker') {
+      resources.voidRingMat.uniforms.uColorA.value.set('#f5d0fe');
+      resources.voidRingMat.uniforms.uColorB.value.set('#9333ea');
+      resources.voidBeamOuter.uniforms.uOuter.value.set('#9333ea');
+      resources.voidBeamOuter.uniforms.uCore.value.set('#e879f9');
+      resources.voidBeamCore.uniforms.uOuter.value.set('#e879f9');
+      resources.voidBeamCore.uniforms.uCore.value.set('#ffffff');
+    } else if (winner.id === 'amethyst_wraith' || winner.id === 'solar_centurion') {
+      resources.voidRingMat.uniforms.uColorA.value.set(secondary);
+      resources.voidRingMat.uniforms.uColorB.value.set(accent);
+      resources.voidBeamOuter.uniforms.uOuter.value.set(accent);
+      resources.voidBeamOuter.uniforms.uCore.value.set(secondary);
+      resources.voidBeamCore.uniforms.uOuter.value.set(secondary);
+      resources.voidBeamCore.uniforms.uCore.value.set('#ffffff');
+    }
+
+    // Furnace / Railgun / Lava Beam group (furnace_brute, chrome_kinetic, twin_inferno)
+    if (winner.id === 'furnace_brute') {
+      resources.furnaceAura.uniforms.uColorA.value.set('#fbbf24');
+      resources.furnaceAura.uniforms.uColorB.value.set('#ef4444');
+      resources.furnaceBeamOuter.uniforms.uOuter.value.set('#f97316');
+      resources.furnaceBeamOuter.uniforms.uCore.value.set('#dc2626');
+      resources.furnaceBeamCore.uniforms.uOuter.value.set('#fef08a');
+      resources.furnaceBeamCore.uniforms.uCore.value.set('#ffffff');
+      resources.furnaceHeatRingMat.color.set('#ff6b1a');
+      if (furnaceEmberMatRef.current) furnaceEmberMatRef.current.color.set('#ff9922');
+    } else if (winner.id === 'chrome_kinetic') {
+      resources.furnaceAura.uniforms.uColorA.value.set('#e0f2fe');
+      resources.furnaceAura.uniforms.uColorB.value.set(accent);
+      resources.furnaceBeamOuter.uniforms.uOuter.value.set(accent);
+      resources.furnaceBeamOuter.uniforms.uCore.value.set(secondary);
+      resources.furnaceBeamCore.uniforms.uOuter.value.set('#e0f2fe');
+      resources.furnaceBeamCore.uniforms.uCore.value.set('#ffffff');
+      resources.furnaceHeatRingMat.color.set(accent);
+      if (furnaceEmberMatRef.current) furnaceEmberMatRef.current.color.set('#bae6fd');
+    } else if (winner.id === 'twin_inferno') {
+      resources.furnaceAura.uniforms.uColorA.value.set('#fde047');
+      resources.furnaceAura.uniforms.uColorB.value.set(accent);
+      resources.furnaceBeamOuter.uniforms.uOuter.value.set(accent);
+      resources.furnaceBeamOuter.uniforms.uCore.value.set('#b91c1c');
+      resources.furnaceBeamCore.uniforms.uOuter.value.set(secondary);
+      resources.furnaceBeamCore.uniforms.uCore.value.set('#ffffff');
+      resources.furnaceHeatRingMat.color.set(accent);
+      if (furnaceEmberMatRef.current) furnaceEmberMatRef.current.color.set('#ff6b1a');
+    }
+
+    // Arachnid / Cyber Oni Afterimage + Cross-Slash group
+    if (winner.id === 'arachnid_assassin') {
+      resources.arachnidGhostMat.uniforms.uColorA.value.set('#f472b6');
+      resources.arachnidGhostMat.uniforms.uColorB.value.set('#a855f7');
+      resources.arachnidSlashMat.uniforms.uColorCore.value.set('#fae8ff');
+      resources.arachnidSlashMat.uniforms.uColorEdge.value.set('#d946ef');
+    } else if (winner.id === 'cyber_oni') {
+      resources.arachnidGhostMat.uniforms.uColorA.value.set(accent);
+      resources.arachnidGhostMat.uniforms.uColorB.value.set(secondary);
+      resources.arachnidSlashMat.uniforms.uColorCore.value.set('#fee2e2');
+      resources.arachnidSlashMat.uniforms.uColorEdge.value.set(accent);
+    }
+
+    // Hazard / Frost Dome & Mist group (hazard_juggernaut, frost_colossus)
+    if (winner.id === 'hazard_juggernaut') {
+      resources.hazardAura.uniforms.uColorA.value.set('#bef264');
+      resources.hazardAura.uniforms.uColorB.value.set('#65a30d');
+      resources.hazardDomeMat.uniforms.uColorA.value.set('#d9f99d');
+      resources.hazardDomeMat.uniforms.uColorB.value.set('#52d914');
+      if (hazardRingMatRef.current) hazardRingMatRef.current.color.set('#84cc16');
+      if (hazardMistMatRef.current) hazardMistMatRef.current.color.set('#84cc16');
+    } else if (winner.id === 'frost_colossus') {
+      resources.hazardAura.uniforms.uColorA.value.set(secondary);
+      resources.hazardAura.uniforms.uColorB.value.set(accent);
+      resources.hazardDomeMat.uniforms.uColorA.value.set('#e0f2fe');
+      resources.hazardDomeMat.uniforms.uColorB.value.set('#0284c7');
+      if (hazardRingMatRef.current) hazardRingMatRef.current.color.set(accent);
+      if (hazardMistMatRef.current) hazardMistMatRef.current.color.set('#bae6fd');
+    }
+  }, [winner, resources]);
+
   // Reset timers cleanly on phaseSeq / beat transitions
   useEffect(() => {
     if (prevPhaseSeqRef.current !== phaseSeq) {
@@ -798,7 +905,7 @@ export function FinisherVfx3D({
     }
     const chargeSec = chargeElapsedRef.current;
     const chargeP = isBeat3PreCharge
-      ? Math.min(0.32, (bSec / 1.3) * 0.32)
+      ? Math.min(0.32, (bSec / 1.1) * 0.32)
       : Math.min(1, (chargeSec * 1000) / impactMs);
 
     if (impactElapsedRef.current < 90) {
@@ -814,7 +921,7 @@ export function FinisherVfx3D({
       scratch.mid.lerpVectors(wAnchor.chest, lAnchor.chest, 0.58);
       lightRef.current.position.set(scratch.mid.x, scratch.mid.y + 0.65, scratch.mid.z + 0.9);
       lightRef.current.color.set(winner.accentHex);
-      let targetIntensity = isBeat3PreCharge ? Math.min(20, (bSec / 1.3) * 20) : chargeP * 38;
+      let targetIntensity = isBeat3PreCharge ? Math.min(20, (bSec / 1.1) * 20) : chargeP * 38;
       if (hasImpacted) {
         targetIntensity = impSec < 0.14 ? 96 : 96 * Math.max(0, 1 - (impSec - 0.14) / 1.05);
       }
@@ -868,9 +975,9 @@ export function FinisherVfx3D({
       }
     }
 
-    // ---- 1. ARC VANGUARD: Bone-Anchored Dark-Blue/Cyan Aura + Crescent Slash + Floor Ring ----
+    // ---- 1. ARC VANGUARD / CRIMSON SOVEREIGN: Aura + Crescent Slash + Floor Ring ----
     if (arcGroupRef.current) {
-      const showArc = winnerId === 'arc_vanguard';
+      const showArc = winnerId === 'arc_vanguard' || winnerId === 'crimson_sovereign';
       arcGroupRef.current.visible = showArc;
       if (showArc) {
         if (arcAuraGroupRef.current) {
@@ -908,9 +1015,10 @@ export function FinisherVfx3D({
       }
     }
 
-    // ---- 2. VOID STRIKER: 4 Shoulder Intake Rings + 4 Live-Aimed Plasma Beams ----
+    // ---- 2. VOID STRIKER / AMETHYST WRAITH / SOLAR CENTURION: 4 Portal Rings + 4 Live-Aimed Beams ----
     if (voidGroupRef.current) {
-      const showVoid = winnerId === 'void_striker';
+      const showVoid =
+        winnerId === 'void_striker' || winnerId === 'amethyst_wraith' || winnerId === 'solar_centurion';
       voidGroupRef.current.visible = showVoid;
       if (showVoid) {
         const ringEnv = hasImpacted ? Math.max(0, 1 - impSec / 1.0) : Math.min(1, chargeP * 1.45);
@@ -957,9 +1065,10 @@ export function FinisherVfx3D({
       }
     }
 
-    // ---- 3. FURNACE BRUTE: Molten Core Aura + Heatwave Rings + Live Magma Beam + Embers ----
+    // ---- 3. FURNACE BRUTE / CHROME KINETIC / TWIN INFERNO: Core Aura + Heatwave Rings + Beam + Embers ----
     if (furnaceGroupRef.current) {
-      const showFurnace = winnerId === 'furnace_brute';
+      const showFurnace =
+        winnerId === 'furnace_brute' || winnerId === 'chrome_kinetic' || winnerId === 'twin_inferno';
       furnaceGroupRef.current.visible = showFurnace;
       if (showFurnace) {
         const auraEnv = hasImpacted ? impDecay * 0.9 : Math.min(1, chargeP * 1.35);
@@ -1062,9 +1171,9 @@ export function FinisherVfx3D({
       }
     }
 
-    // ---- 5. ARACHNID ASSASSIN: Afterimage Ghosts Interpolated Winner->Loser + Twin Cross-Slashes ----
+    // ---- 5. ARACHNID ASSASSIN / CYBER ONI: Afterimage Ghosts + Twin Cross-Slashes ----
     if (arachnidGroupRef.current) {
-      const showArach = winnerId === 'arachnid_assassin';
+      const showArach = winnerId === 'arachnid_assassin' || winnerId === 'cyber_oni';
       arachnidGroupRef.current.visible = showArach;
       if (showArach) {
         const ghostEnv = hasImpacted
@@ -1103,9 +1212,9 @@ export function FinisherVfx3D({
       }
     }
 
-    // ---- 6. HAZARD JUGGERNAUT: Reactor Surge + Toxic Acid Dome & Ground Ring at Loser Feet ----
+    // ---- 6. HAZARD JUGGERNAUT / FROST COLOSSUS: Reactor/Cryo Aura + Dome & Ground Ring ----
     if (hazardGroupRef.current) {
-      const showHaz = winnerId === 'hazard_juggernaut';
+      const showHaz = winnerId === 'hazard_juggernaut' || winnerId === 'frost_colossus';
       hazardGroupRef.current.visible = showHaz;
       if (showHaz) {
         const auraEnv = hasImpacted ? impDecay * 0.85 : Math.min(1, chargeP * 1.35);

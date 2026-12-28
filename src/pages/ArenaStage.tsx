@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Volume2, VolumeX, Lock, Shuffle, ShieldCheck } from 'lucide-react';
+import { Volume2, VolumeX, Shuffle, ShieldCheck } from 'lucide-react';
 import {
   ROSTER_MAP,
   SELECT_GRID_SLOTS,
@@ -102,7 +102,6 @@ export function ArenaStage() {
   const phaseRef = useRef<StageState['phase']>(state.phase);
   const p1Ref = useRef<Fighter>(ROSTER_MAP[state.p1FighterId]);
   const p2Ref = useRef<Fighter>(ROSTER_MAP[state.p2FighterId]);
-  const announcerRef = useRef<boolean>(state.announcerEnabled);
   const prevP1SeqRef = useRef<number>(state.p1SelectSeq);
   const prevP2SeqRef = useRef<number>(state.p2SelectSeq);
   const prevP1LockRef = useRef<boolean>(state.p1Locked);
@@ -114,7 +113,6 @@ export function ArenaStage() {
   const p2Fighter: Fighter = ROSTER_MAP[state.p2FighterId];
   p1Ref.current = p1Fighter;
   p2Ref.current = p2Fighter;
-  announcerRef.current = state.announcerEnabled;
 
   const isFinisherOrVictory = state.phase === 'FINISHER' || state.phase === 'VICTORY';
   const winnerSide: PlayerSide | null = isFinisherOrVictory ? state.winnerSide : null;
@@ -130,14 +128,20 @@ export function ArenaStage() {
     setAudioUnlocked(ok);
   }, []);
 
+  // Sync master SFX enable & volume from Host console state
+  useEffect(() => {
+    sfxEngine.setMuted(!state.sfxEnabled || isMuted);
+    sfxEngine.setVolume(state.sfxVolume / 100);
+  }, [state.sfxEnabled, state.sfxVolume, isMuted]);
+
   const toggleMute = useCallback(() => {
     const next = !isMuted;
-    sfxEngine.setMuted(next);
     setIsMuted(next);
+    sfxEngine.setMuted(next || !state.sfxEnabled);
     if (!next) {
       sfxEngine.unlockAudio().then(setAudioUnlocked);
     }
-  }, [isMuted]);
+  }, [isMuted, state.sfxEnabled]);
 
   // First click anywhere arms Web Audio seamlessly
   useEffect(() => {
@@ -158,6 +162,12 @@ export function ArenaStage() {
         setState((prev) => (msg.payload.updatedAt >= prev.updatedAt ? msg.payload : prev));
       } else if (msg.type === 'SFX_TRIGGER') {
         sfxEngine.playSfx(msg.key);
+      } else if (msg.type === 'SFX_COMBAT_TEST') {
+        if (msg.kind === 'base_hit') {
+          sfxEngine.playBaseHit(msg.profile, { fighterId: msg.fighterId });
+        } else {
+          sfxEngine.playKoImpact(msg.profile);
+        }
       } else if (msg.type === 'HOST_PING') {
         handle.post({
           type: 'ARENA_HEARTBEAT',
@@ -254,7 +264,6 @@ export function ArenaStage() {
       }
 
       if (state.phase === 'SELECT') {
-        sfxEngine.stopVoice();
         setAftermathBeat('IDLE');
         setCallout(null);
         setFinisherImpacted(false);
@@ -264,7 +273,6 @@ export function ArenaStage() {
       }
 
       if (state.phase === 'INTRO') {
-        sfxEngine.stopVoice();
         setAftermathBeat('IDLE');
         setCallout(null);
         setFinisherImpacted(false);
@@ -339,7 +347,6 @@ export function ArenaStage() {
       }
 
       if (state.phase === 'FIGHT') {
-        sfxEngine.stopVoice();
         setAftermathBeat('IDLE');
         setCallout(null);
         setFinisherImpacted(false);
@@ -375,7 +382,7 @@ export function ArenaStage() {
           setShowWinnerBanner(false);
           setShowFightCallout(false);
 
-          // 1. BEAT_1_ANNOUNCE_LOSER (~1.1s)
+          // 1. BEAT_1_ANNOUNCE_LOSER (~0.6s punchy move flash + whoosh lead-in)
           setAftermathBeat('BEAT_1_ANNOUNCE_LOSER');
           setCallout({
             fighter: lFighter,
@@ -383,30 +390,28 @@ export function ArenaStage() {
             side: lSide,
             kind: 'base',
           });
-          if (announcerRef.current) {
-            sfxEngine.announceMove(
-              lFighter.id,
-              'base',
-              `${lFighter.name}, ${lFighter.baseAttackName}`,
-              lFighter.baseAttackVoice,
-            );
-          }
+          sfxEngine.playWhoosh(0.85);
           await waitMs(ANNOUNCE_BASE_MS);
           if (!active) return;
 
-          // 2. BEAT_1_LOSER_ATTACK (~1.8s — pure real-time 3D basic clip + root lunge)
+          // 2. BEAT_1_LOSER_ATTACK (pure real-time 3D basic/base clip + root lunge)
           setCallout(null);
           setAftermathBeat('BEAT_1_LOSER_ATTACK');
-          sfxEngine.playSfx('CURSOR_MOVE');
+          sfxEngine.playWhoosh(0.95);
           timers.push(
             window.setTimeout(() => {
-              if (active) sfxEngine.playDeflectSpark();
+              if (!active) return;
+              sfxEngine.playBaseHit(lFighter.sfxProfile, {
+                intensity: 0.88,
+                fighterId: lFighter.id,
+              });
+              sfxEngine.playDeflectSpark();
             }, 550),
           );
           await waitMs(lFighter.basicDurationMs);
           if (!active) return;
 
-          // 3. BEAT_2_ANNOUNCE_WINNER (~1.1s)
+          // 3. BEAT_2_ANNOUNCE_WINNER (~0.6s quick move flash + whoosh lead-in)
           setAftermathBeat('BEAT_2_ANNOUNCE_WINNER');
           setCallout({
             fighter: wFighter,
@@ -414,30 +419,27 @@ export function ArenaStage() {
             side: wSide,
             kind: 'base',
           });
-          if (announcerRef.current) {
-            sfxEngine.announceMove(
-              wFighter.id,
-              'base',
-              `${wFighter.name}, ${wFighter.baseAttackName}`,
-              wFighter.baseAttackVoice,
-            );
-          }
+          sfxEngine.playWhoosh(0.95);
           await waitMs(ANNOUNCE_BASE_MS);
           if (!active) return;
 
-          // 4. BEAT_2_WINNER_ATTACK (~1.8s — pure real-time 3D basic clip + heavier lunge)
+          // 4. BEAT_2_WINNER_ATTACK (pure real-time 3D basic/base clip + heavier lunge)
           setCallout(null);
           setAftermathBeat('BEAT_2_WINNER_ATTACK');
-          sfxEngine.playSfx('SELECT_LOCK');
+          sfxEngine.playWhoosh(1.05);
           timers.push(
             window.setTimeout(() => {
-              if (active) sfxEngine.playBaseHit();
+              if (!active) return;
+              sfxEngine.playBaseHit(wFighter.sfxProfile, {
+                intensity: 1.12,
+                fighterId: wFighter.id,
+              });
             }, 550),
           );
           await waitMs(wFighter.basicDurationMs);
           if (!active) return;
 
-          // 5. BEAT_3_ANNOUNCE_FINISHER (~1.3s)
+          // 5. BEAT_3_ANNOUNCE_FINISHER (~1.1s tension buildup with rising charge swell)
           setAftermathBeat('BEAT_3_ANNOUNCE_FINISHER');
           setCallout({
             fighter: wFighter,
@@ -445,29 +447,22 @@ export function ArenaStage() {
             side: wSide,
             kind: 'finisher',
           });
-          sfxEngine.playPowerChargeSwell(ANNOUNCE_FINISHER_MS / 1000);
-          if (announcerRef.current) {
-            sfxEngine.announceMove(
-              wFighter.id,
-              'finisher',
-              `${wFighter.name}, ${wFighter.finisherName}`,
-              wFighter.finisherVoice,
-            );
-          }
+          sfxEngine.playChargeRiser(ANNOUNCE_FINISHER_MS, wFighter.sfxProfile);
           await waitMs(ANNOUNCE_FINISHER_MS);
           if (!active) return;
 
           // 6. BEAT_3_FINISHER_KO — pure live 3D finisher skeletal clip + bone-anchored VFX
           setCallout(null);
           setAftermathBeat('BEAT_3_FINISHER_KO');
+          sfxEngine.playFinisherDischarge(wFighter.sfxProfile);
           await waitMs(wFighter.impactFrameTime);
           if (!active) return;
 
-          // IMPACT / KO — 100ms hitstop, 2-frame white rim flash, shake, defeat collapse & banners
+          // IMPACT / KO — 100ms hitstop, 2-frame white rim flash, shake, defeat collapse & sub-drop
           setAftermathBeat('IMPACT_KO');
           setFinisherImpacted(true);
           setImpactTriggerKey((k) => k + 1);
-          sfxEngine.playSfx('HIT_IMPACT');
+          sfxEngine.playKoImpact(wFighter.sfxProfile);
 
           if (hitFlashRef.current) {
             gsap.killTweensOf(hitFlashRef.current);
@@ -490,12 +485,11 @@ export function ArenaStage() {
           await waitMs(260);
           if (!active) return;
           setShowKoBanner(true);
-          sfxEngine.playSfx('KO');
+          sfxEngine.playVictorySting();
 
           await waitMs(840);
           if (!active) return;
           setShowWinnerBanner(true);
-          sfxEngine.playSfx('VICTORY_FANFARE');
           channelRef.current?.post({
             type: 'ARENA_FINISHER_COMPLETE',
             winnerSide: wSide,
@@ -709,9 +703,9 @@ export function ArenaStage() {
               </div>
             </div>
 
-            {/* Compact Low-Profile Floating Bottom Roster Dock (~80%+ bridge stays unobstructed) */}
+            {/* Compact Low-Profile Floating Bottom Roster Dock (all 13 fighters + RANDOM) */}
             <div className="absolute right-0 bottom-[2.4%] left-0 flex justify-center">
-              <div className="grid w-[78%] grid-cols-10 gap-[0.45vw] bg-slate-950/40 px-2 py-1.5 backdrop-blur-sm">
+              <div className="grid w-[92%] grid-cols-14 gap-[0.32vw] bg-slate-950/42 px-2 py-1.5 backdrop-blur-sm">
                 {SELECT_GRID_SLOTS.map((slot) => {
                   if (slot.kind === 'fighter') {
                     const f = ROSTER_MAP[slot.fighterId];
@@ -720,26 +714,26 @@ export function ArenaStage() {
                     return (
                       <div
                         key={slot.slotIndex}
-                        className="clip-chamfer-sm relative flex h-[3.9vw] flex-col items-center justify-center border px-1 transition-all duration-200"
+                        className="clip-chamfer-sm relative flex h-[3.6vw] flex-col items-center justify-center border px-0.5 transition-all duration-200"
                         style={{
                           backgroundColor:
-                            isP1 || isP2 ? `${f.accentHex}24` : 'rgba(6, 10, 18, 0.58)',
-                          borderColor: isP1 || isP2 ? f.accentHex : 'rgba(148,163,184,0.22)',
-                          boxShadow: isP1 || isP2 ? `0 0 18px ${f.accentHex}66` : undefined,
+                            isP1 || isP2 ? `${f.accentHex}28` : 'rgba(6, 10, 18, 0.58)',
+                          borderColor: isP1 || isP2 ? f.accentHex : 'rgba(148,163,184,0.2)',
+                          boxShadow: isP1 || isP2 ? `0 0 16px ${f.accentHex}66` : undefined,
                           transform: isP1 || isP2 ? 'translateY(-3px)' : undefined,
                         }}
                       >
                         {(isP1 || isP2) && (
                           <div className="absolute top-0.5 right-0.5 left-0.5 flex justify-between px-0.5">
                             {isP1 ? (
-                              <span className="bg-cyan-400 px-1 font-tech text-[0.46vw] leading-tight font-black text-slate-950">
+                              <span className="bg-cyan-400 px-1 font-tech text-[0.42vw] leading-tight font-black text-slate-950">
                                 P1
                               </span>
                             ) : (
                               <span />
                             )}
                             {isP2 ? (
-                              <span className="bg-rose-400 px-1 font-tech text-[0.46vw] leading-tight font-black text-slate-950">
+                              <span className="bg-rose-400 px-1 font-tech text-[0.42vw] leading-tight font-black text-slate-950">
                                 P2
                               </span>
                             ) : (
@@ -750,24 +744,10 @@ export function ArenaStage() {
                         <FighterEmblem
                           fighterId={f.id}
                           accentHex={f.accentHex}
-                          className="h-[1.9vw] w-[1.9vw]"
+                          className="h-[1.65vw] w-[1.65vw]"
                         />
-                        <span className="mt-0.5 max-w-full truncate font-display text-[0.66vw] leading-none font-extrabold tracking-[0.04em] text-white uppercase">
+                        <span className="mt-0.5 max-w-full truncate font-display text-[0.55vw] leading-none font-extrabold tracking-[0.03em] text-white uppercase">
                           {f.name.split(' ')[0]}
-                        </span>
-                      </div>
-                    );
-                  }
-
-                  if (slot.kind === 'random') {
-                    return (
-                      <div
-                        key={slot.slotIndex}
-                        className="clip-chamfer-sm flex h-[3.9vw] flex-col items-center justify-center border border-dashed border-cyan-400/40 bg-slate-950/45"
-                      >
-                        <Shuffle className="h-[1.35vw] w-[1.35vw] text-cyan-300/75" />
-                        <span className="mt-0.5 font-tech text-[0.48vw] tracking-[0.14em] text-cyan-200/75">
-                          RND
                         </span>
                       </div>
                     );
@@ -776,11 +756,11 @@ export function ArenaStage() {
                   return (
                     <div
                       key={slot.slotIndex}
-                      className="clip-chamfer-sm flex h-[3.9vw] flex-col items-center justify-center border border-slate-700/40 bg-slate-950/35 opacity-50"
+                      className="clip-chamfer-sm flex h-[3.6vw] flex-col items-center justify-center border border-dashed border-cyan-400/40 bg-slate-950/45"
                     >
-                      <Lock className="h-[1.05vw] w-[1.05vw] text-slate-500" />
-                      <span className="mt-0.5 font-mono-tech text-[0.44vw] tracking-[0.12em] text-slate-500">
-                        {slot.code}
+                      <Shuffle className="h-[1.2vw] w-[1.2vw] text-cyan-300/75" />
+                      <span className="mt-0.5 font-tech text-[0.44vw] tracking-[0.12em] text-cyan-200/75">
+                        RND
                       </span>
                     </div>
                   );

@@ -38,6 +38,14 @@ import {
   type StageState,
 } from '../lib/stageChannel';
 import { sfxEngine } from '../lib/sfxEngine';
+import {
+  uePing,
+  uePlayMatchAftermath,
+  ueResetStage,
+  ueSelectFighter,
+  ueStartIntro,
+  ueToggleAudio,
+} from '../lib/ueRemoteBridge';
 import { FighterEmblem } from '../components/FighterEmblem';
 
 const SOUNDBOARD_ITEMS: { key: SfxKey; label: string; color: string }[] = [
@@ -61,7 +69,9 @@ const PHASE_BADGE: Record<MatchPhase, string> = {
 export function HostPanel() {
   const [state, setState] = useState<StageState>(() => loadPersistedState());
   const [activeSlot, setActiveSlot] = useState<PlayerSide>('P1');
+  const [rosterFilter, setRosterFilter] = useState<'ALL' | 'WAVE1' | 'WAVE2'>('ALL');
   const [arenaLastSeen, setArenaLastSeen] = useState<number>(0);
+  const [ueConnected, setUeConnected] = useState<boolean>(false);
   const [nowTs, setNowTs] = useState<number>(() => Date.now());
   const [localSfxPreview, setLocalSfxPreview] = useState(true);
 
@@ -71,13 +81,27 @@ export function HostPanel() {
   stateRef.current = state;
 
   const isArenaConnected = arenaLastSeen > 0 && nowTs - arenaLastSeen < 4000;
+  const isUeMode = state.outputEngine === 'ue5_remote';
+  const filteredRoster =
+    rosterFilter === 'ALL'
+      ? ROSTER_LIST
+      : rosterFilter === 'WAVE1'
+        ? ROSTER_LIST.filter((f) => f.wave === 1)
+        : ROSTER_LIST.filter((f) => f.wave === 2);
 
   const p1Fighter = ROSTER_MAP[state.p1FighterId];
   const p2Fighter = ROSTER_MAP[state.p2FighterId];
+  const activeFighter = activeSlot === 'P1' ? p1Fighter : p2Fighter;
   const winnerFighter =
     state.winnerSide === 'P1' ? p1Fighter : state.winnerSide === 'P2' ? p2Fighter : null;
   const loserFighter =
     state.winnerSide === 'P1' ? p2Fighter : state.winnerSide === 'P2' ? p1Fighter : null;
+
+  // Keep Host local preview SFX bus synced with master toggle & volume slider
+  useEffect(() => {
+    sfxEngine.setMuted(!state.sfxEnabled);
+    sfxEngine.setVolume(state.sfxVolume / 100);
+  }, [state.sfxEnabled, state.sfxVolume]);
 
   const commitState = useCallback((updater: (prev: StageState) => StageState) => {
     setState((prev) => {
@@ -143,6 +167,22 @@ export function HostPanel() {
     };
   }, [commitState]);
 
+  // Poll UE 5.9 Remote Control API status when UE mode is active
+  useEffect(() => {
+    if (!isUeMode) return;
+    let cancelled = false;
+    const check = async () => {
+      const ok = await uePing();
+      if (!cancelled) setUeConnected(ok);
+    };
+    void check();
+    const id = window.setInterval(check, 2500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [isUeMode]);
+
   // Sequential 6-Beat Aftermath countdown progress (for Host telemetry display)
   const finisherElapsed =
     state.phase === 'FINISHER' && state.finisherStartedAt
@@ -175,6 +215,10 @@ export function HostPanel() {
                 : 'K.O. IMPACT';
 
   const assignFighter = (fighterId: FighterId, targetSide: PlayerSide = activeSlot) => {
+    const teamName = targetSide === 'P1' ? stateRef.current.teamAName : stateRef.current.teamBName;
+    if (stateRef.current.outputEngine === 'ue5_remote') {
+      void ueSelectFighter(targetSide, fighterId, teamName);
+    }
     commitState((prev) => {
       if (targetSide === 'P1') {
         return {
@@ -203,6 +247,26 @@ export function HostPanel() {
     }
   };
 
+  const triggerCombatTest = (kind: 'base_hit' | 'ko_impact') => {
+    channelRef.current?.post({
+      type: 'SFX_COMBAT_TEST',
+      kind,
+      profile: activeFighter.sfxProfile,
+      fighterId: activeFighter.id,
+      senderId: senderIdRef.current,
+      sentAt: Date.now(),
+    });
+    if (localSfxPreview) {
+      sfxEngine.unlockAudio().then(() => {
+        if (kind === 'base_hit') {
+          sfxEngine.playBaseHit(activeFighter.sfxProfile, { fighterId: activeFighter.id });
+        } else {
+          sfxEngine.playKoImpact(activeFighter.sfxProfile);
+        }
+      });
+    }
+  };
+
   const openArenaTab = () => {
     window.open('/arena', 'robowars-arena-stage', 'noopener');
   };
@@ -219,6 +283,10 @@ export function HostPanel() {
   };
 
   const launchIntro = () => {
+    if (stateRef.current.outputEngine === 'ue5_remote') {
+      const s = stateRef.current;
+      void ueStartIntro(s.p1FighterId, s.p2FighterId, s.teamAName, s.teamBName, s.round);
+    }
     commitState((prev) => ({
       ...prev,
       phase: 'INTRO',
@@ -243,6 +311,10 @@ export function HostPanel() {
   };
 
   const triggerWinnerFinisher = (winnerSide: PlayerSide) => {
+    if (stateRef.current.outputEngine === 'ue5_remote') {
+      const s = stateRef.current;
+      void uePlayMatchAftermath(winnerSide, s.p1FighterId, s.p2FighterId, s.sfxEnabled);
+    }
     commitState((prev) => ({
       ...prev,
       phase: 'FINISHER',
@@ -253,6 +325,9 @@ export function HostPanel() {
   };
 
   const resetMatch = () => {
+    if (stateRef.current.outputEngine === 'ue5_remote') {
+      void ueResetStage();
+    }
     commitState((prev) => ({
       ...INITIAL_STAGE_STATE,
       p1FighterId: prev.p1FighterId,
@@ -264,7 +339,9 @@ export function HostPanel() {
       phaseSeq: prev.phaseSeq + 1,
       arenaLighting: prev.arenaLighting,
       idleStyle: prev.idleStyle,
-      announcerEnabled: prev.announcerEnabled,
+      sfxEnabled: prev.sfxEnabled,
+      sfxVolume: prev.sfxVolume,
+      outputEngine: prev.outputEngine,
       updatedAt: Date.now(),
     }));
   };
@@ -305,13 +382,27 @@ export function HostPanel() {
             {/* Connection Indicator */}
             <div
               className={`clip-chamfer-sm flex items-center gap-2 border px-3 py-1.5 font-mono-tech text-xs font-bold tracking-wider ${
-                isArenaConnected
-                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-500/60 bg-amber-500/15 text-amber-300'
+                isUeMode
+                  ? ueConnected
+                    ? 'border-purple-400/70 bg-purple-500/20 text-purple-200'
+                    : 'border-rose-500/60 bg-rose-500/15 text-rose-300'
+                  : isArenaConnected
+                    ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                    : 'border-amber-500/60 bg-amber-500/15 text-amber-300'
               }`}
             >
-              <Radio className={`h-3.5 w-3.5 ${isArenaConnected ? 'animate-pulse' : ''}`} />
-              {isArenaConnected ? 'ARENA CONNECTED' : 'ARENA OFFLINE'}
+              <Radio
+                className={`h-3.5 w-3.5 ${
+                  (isUeMode ? ueConnected : isArenaConnected) ? 'animate-pulse' : ''
+                }`}
+              />
+              {isUeMode
+                ? ueConnected
+                  ? 'UE 5.9 ONLINE'
+                  : 'UE 5.9 OFFLINE'
+                : isArenaConnected
+                  ? 'ARENA CONNECTED'
+                  : 'ARENA OFFLINE'}
             </div>
 
             <button
@@ -441,11 +532,33 @@ export function HostPanel() {
             {/* Roster Selection Grid */}
             <section className="clip-chamfer border border-slate-800 bg-slate-900/75 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Shield className="h-4 w-4 text-cyan-400" />
                   <h2 className="font-tech text-sm font-bold tracking-[0.18em] text-slate-100 uppercase">
-                    ROSTER SELECTION GRID
+                    ROSTER ({filteredRoster.length})
                   </h2>
+                  <div className="ml-2 flex gap-1">
+                    {(
+                      [
+                        { id: 'ALL', label: 'ALL (13)' },
+                        { id: 'WAVE1', label: 'WAVE 1 (6)' },
+                        { id: 'WAVE2', label: 'WAVE 2 (7)' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setRosterFilter(tab.id)}
+                        className={`cursor-pointer rounded border px-2 py-0.5 font-tech text-[10px] font-bold tracking-[0.12em] transition ${
+                          rosterFilter === tab.id
+                            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200'
+                            : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -486,7 +599,7 @@ export function HostPanel() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {ROSTER_LIST.map((f) => {
+                {filteredRoster.map((f) => {
                   const isP1 = state.p1FighterId === f.id;
                   const isP2 = state.p2FighterId === f.id;
                   return (
@@ -720,26 +833,109 @@ export function HostPanel() {
                   RESET MATCH
                 </button>
 
-                {/* Pre-Attack Voice Pack Announcer Toggle */}
+                {/* Output Engine Toggle (Web 3D Stage vs UE 5.9 Remote Control API) */}
                 <div className="mt-3 border-t border-slate-700/70 pt-3">
+                  <div className="mb-2 flex items-center gap-1.5 font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase">
+                    <Radio className="h-3 w-3 text-purple-400" />
+                    OUTPUT ENGINE
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => commitState((p) => ({ ...p, outputEngine: 'web_3d' }))}
+                      className={`clip-chamfer-sm cursor-pointer border py-1.5 font-tech text-[10px] font-bold tracking-[0.1em] uppercase transition ${
+                        !isUeMode
+                          ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.28)]'
+                          : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      WEB 3D STAGE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => commitState((p) => ({ ...p, outputEngine: 'ue5_remote' }))}
+                      className={`clip-chamfer-sm cursor-pointer border py-1.5 font-tech text-[10px] font-bold tracking-[0.1em] uppercase transition ${
+                        isUeMode
+                          ? 'border-purple-400 bg-purple-500/25 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.28)]'
+                          : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      UNREAL ENGINE 5.9
+                    </button>
+                  </div>
+                </div>
+
+                {/* Combat SFX Engine Master Controls */}
+                <div className="mt-3 space-y-2.5 border-t border-slate-700/70 pt-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase">
                       <Volume2 className="h-3 w-3 text-amber-400" />
-                      ANNOUNCER
+                      COMBAT SFX
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        commitState((p) => ({ ...p, announcerEnabled: !p.announcerEnabled }))
-                      }
+                      onClick={() => {
+                        const nextEnabled = !stateRef.current.sfxEnabled;
+                        if (stateRef.current.outputEngine === 'ue5_remote') {
+                          void ueToggleAudio(nextEnabled, stateRef.current.sfxVolume);
+                        }
+                        commitState((p) => ({ ...p, sfxEnabled: nextEnabled }));
+                      }}
                       className={`clip-chamfer-sm cursor-pointer border px-3 py-1 font-tech text-[10px] font-bold tracking-[0.16em] uppercase transition ${
-                        state.announcerEnabled
+                        state.sfxEnabled
                           ? 'border-amber-400 bg-amber-500/25 text-amber-200 shadow-[0_0_12px_rgba(250,204,21,0.28)]'
                           : 'border-slate-700 bg-slate-950 text-slate-500 hover:text-slate-300'
                       }`}
                     >
-                      {state.announcerEnabled ? 'ON' : 'OFF'}
+                      {state.sfxEnabled ? 'ON' : 'OFF'}
                     </button>
+                  </div>
+
+                  {/* Master Volume Slider (0-100%) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between font-mono-tech text-[10px] text-slate-400">
+                      <span>MASTER VOLUME</span>
+                      <span className="font-bold text-amber-300">{state.sfxVolume}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={state.sfxVolume}
+                      onChange={(e) => {
+                        const vol = Number(e.target.value);
+                        if (stateRef.current.outputEngine === 'ue5_remote') {
+                          void ueToggleAudio(stateRef.current.sfxEnabled, vol);
+                        }
+                        commitState((p) => ({ ...p, sfxVolume: vol }));
+                      }}
+                      className="h-1.5 w-full cursor-pointer appearance-none rounded bg-slate-800 accent-amber-400"
+                    />
+                  </div>
+
+                  {/* Active Fighter SFX Audition */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-mono-tech text-[9px] tracking-[0.12em] text-slate-400 uppercase">
+                      <span className="truncate">{activeFighter.name}</span>
+                      <span style={{ color: activeFighter.accentHex }}>{activeFighter.sfxProfile}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => triggerCombatTest('base_hit')}
+                        className="clip-chamfer-sm cursor-pointer border border-cyan-500/50 bg-cyan-500/15 py-1.5 font-tech text-[10px] font-bold tracking-[0.1em] text-cyan-200 transition hover:bg-cyan-500/25 active:scale-95"
+                      >
+                        TEST BASE HIT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => triggerCombatTest('ko_impact')}
+                        className="clip-chamfer-sm cursor-pointer border border-rose-500/60 bg-rose-500/15 py-1.5 font-tech text-[10px] font-bold tracking-[0.1em] text-rose-200 transition hover:bg-rose-500/25 active:scale-95"
+                      >
+                        TEST KO IMPACT
+                      </button>
+                    </div>
                   </div>
                 </div>
 

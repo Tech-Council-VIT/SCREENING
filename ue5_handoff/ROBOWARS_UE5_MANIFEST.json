@@ -1,0 +1,1704 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "ROBO WARS STAGE SYSTEM",
+  "generatedAt": "2026-12-28T12:11:12.798Z",
+  "targetEngine": "Unreal Engine 5.9",
+  "fps": 24,
+  "ueRemoteControl": {
+    "host": "127.0.0.1",
+    "port": 30010,
+    "presetName": "RoboWarsPreset",
+    "devProxyPath": "/ue-remote",
+    "functions": [
+      "SelectFighter",
+      "StartIntro",
+      "PlayMatchAftermath",
+      "ResetStage",
+      "ToggleAudio"
+    ]
+  },
+  "fighterCount": 13,
+  "legacyCount": 6,
+  "newCount": 7,
+  "fighters": [
+    {
+      "id": "arc_vanguard",
+      "rosterCode": "RW-01",
+      "displayName": "ARC VANGUARD",
+      "subtitle": "QUANTUM CYBER-KNIGHT",
+      "archetype": "BALANCE / BLADE",
+      "accentHex": "#06B6D4",
+      "secondaryHex": "#1E3A8A",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "BLADE DRAW GUARD",
+        "baseAttackName": "ARC SLASH",
+        "finisherName": "RAGE BREAKER SLASH",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 72,
+            "durationSec": 3
+          },
+          "base": {
+            "frames": 72,
+            "durationSec": 3
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 53,
+        "impactFrameTimeMs": 2208,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_blade_arc",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_arc_vanguard_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_arc_vanguard_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_blade_arc",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_blade.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/arc_vanguard/model.glb",
+        "glbSizeMB": 16.63,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/arc_vanguard/arc_vanguard_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/arc_vanguard/arc_vanguard_basic.fbx",
+          "base": "ue5_handoff/fighters/arc_vanguard/arc_vanguard_base.fbx",
+          "finisher": "ue5_handoff/fighters/arc_vanguard/arc_vanguard_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/arc_vanguard/arc_vanguard_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/arc_vanguard/textures",
+        "textureFiles": [
+          "79e8fd7c-b1c4-4aa4-92a5-da4f5d15bd15_basecolor.jpg.png",
+          "79e8fd7c-b1c4-4aa4-92a5-da4f5d15bd15_normal.png",
+          "arc_vanguard_glb_Vanguard_Armor_Emission_GLTF.png",
+          "arc_vanguard_glb_Vanguard_Sword_Emission_GLTF.png",
+          "robotic_warrior_3d_model_basecolor.png",
+          "robotic_warrior_3d_model_normal.png"
+        ],
+        "jointCount": 26,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand.L",
+          "handRight": "Hand.R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK.L",
+            "Foot_IK.R",
+            "Knee_Pole.L",
+            "Knee_Pole.R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Neck",
+            "Head",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Subtle cyan blade glint and electric rim arcs around torso.",
+        "base": "Diagonal cyan crescent slash trail anchored to Hand.R blade.",
+        "finisher": "Dual-layer dark-blue + electric cyan rage aura shell during arm-spread charge, snapping into a wide downward crescent sword-slash ribbon with radial cyan floor shockwave and spark burst."
+      },
+      "sfxProfile": "blade_arc"
+    },
+    {
+      "id": "furnace_brute",
+      "rosterCode": "RW-02",
+      "displayName": "FURNACE BRUTE",
+      "subtitle": "FORGE-CORE JUGGERNAUT",
+      "archetype": "POWER / GRAPPLER",
+      "accentHex": "#F97316",
+      "secondaryHex": "#DC2626",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "BOILER STANCE",
+        "baseAttackName": "FURNACE CLEAVE",
+        "finisherName": "MOLTEN OVERDRIVE",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "base": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 58,
+        "impactFrameTimeMs": 2417,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_heavy_metal",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_furnace_brute_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_furnace_brute_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_heavy_metal",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_fire.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/furnace_brute/model.glb",
+        "glbSizeMB": 7.88,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/furnace_brute/furnace_brute_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/furnace_brute/furnace_brute_basic.fbx",
+          "base": "ue5_handoff/fighters/furnace_brute/furnace_brute_base.fbx",
+          "finisher": "ue5_handoff/fighters/furnace_brute/furnace_brute_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/furnace_brute/furnace_brute_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/furnace_brute/textures",
+        "textureFiles": [
+          "furnace_basecolor.png",
+          "furnace_brute_glb_Furnace_Emission_GLTF.png",
+          "furnace_normal.png"
+        ],
+        "jointCount": 26,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand_L",
+          "handRight": "Hand_R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK_L",
+            "Foot_IK_R",
+            "Knee_Pole_L",
+            "Knee_Pole_R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle_L",
+            "UpperArm_L",
+            "Forearm_L",
+            "Hand_L",
+            "Clavicle_R",
+            "UpperArm_R",
+            "Forearm_R",
+            "Hand_R",
+            "Neck",
+            "Head",
+            "Thigh_L",
+            "Shin_L",
+            "Foot_L",
+            "Toe_L",
+            "Thigh_R",
+            "Shin_R",
+            "Foot_R",
+            "Toe_R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Warm ember sparks and low steam plumes from shoulder pipes.",
+        "base": "Twin molten slag bursts launching from wrist vents.",
+        "finisher": "Intense molten orange-red core aura, 3 pulsing radial heat-wave rings, roaring dual-layer magma beam stream blasting into the opponent with rising ember sparks and floor scorch shockwave."
+      },
+      "sfxProfile": "heavy_metal"
+    },
+    {
+      "id": "arachnid_assassin",
+      "rosterCode": "RW-03",
+      "displayName": "ARACHNID ASSASSIN",
+      "subtitle": "WIDOW-FRAME PHANTOM",
+      "archetype": "RUSHDOWN / STEALTH",
+      "accentHex": "#A855F7",
+      "secondaryHex": "#EC4899",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "PREDATOR PROWL",
+        "baseAttackName": "VENOM LUNGE",
+        "finisherName": "WIDOW EXECUTION",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "base": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 47,
+        "impactFrameTimeMs": 1958,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_blade_arc",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_arachnid_assassin_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_arachnid_assassin_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_blade_arc",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_blade.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/arachnid_assassin/model.glb",
+        "glbSizeMB": 7.55,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/arachnid_assassin/arachnid_assassin_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/arachnid_assassin/arachnid_assassin_basic.fbx",
+          "base": "ue5_handoff/fighters/arachnid_assassin/arachnid_assassin_base.fbx",
+          "finisher": "ue5_handoff/fighters/arachnid_assassin/arachnid_assassin_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/arachnid_assassin/arachnid_assassin_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/arachnid_assassin/textures",
+        "textureFiles": [
+          "arachnid_assassin_glb_Arachnid_Emission_GLTF.png",
+          "arachnid_assassin_glb_robot_character_3d_model_basecolor.jpg",
+          "arachnid_assassin_glb_robot_character_3d_model_normal.jpg",
+          "robot_character_3d_model_normal.png"
+        ],
+        "jointCount": 28,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand_L",
+          "handRight": "Hand_R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK_L",
+            "Foot_IK_R",
+            "Knee_Pole_L",
+            "Knee_Pole_R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle_L",
+            "UpperArm_L",
+            "Forearm_L",
+            "Hand_L",
+            "Claws_L",
+            "Clavicle_R",
+            "UpperArm_R",
+            "Forearm_R",
+            "Hand_R",
+            "Claws_R",
+            "Neck",
+            "Head",
+            "Thigh_L",
+            "Shin_L",
+            "Foot_L",
+            "Toe_L",
+            "Thigh_R",
+            "Shin_R",
+            "Foot_R",
+            "Toe_R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Glowing magenta visor eye trails and subtle bio-bug swarm motes.",
+        "base": "Fast lunging purple claw/blade slash arc.",
+        "finisher": "3 translucent magenta-purple holographic speed afterimage ghosts along the dash path culminating in sharp twin X-cross diagonal slash ribbons across the target."
+      },
+      "sfxProfile": "blade_arc"
+    },
+    {
+      "id": "valkyrie_whip",
+      "rosterCode": "RW-04",
+      "displayName": "VALKYRIE WHIP",
+      "subtitle": "PLASMA-LASH SERAPH",
+      "archetype": "MID-RANGE / AGILE",
+      "accentHex": "#EC4899",
+      "secondaryHex": "#FBCFE8",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "WHIP PROWL",
+        "baseAttackName": "PLASMA JAB",
+        "finisherName": "CRIMSON WHIP STORM",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "base": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 50,
+        "impactFrameTimeMs": 2083,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_whip_crack",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_valkyrie_whip_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_valkyrie_whip_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_whip_crack",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_whip.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/valkyrie_whip/model.glb",
+        "glbSizeMB": 7.52,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/valkyrie_whip/valkyrie_whip_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/valkyrie_whip/valkyrie_whip_basic.fbx",
+          "base": "ue5_handoff/fighters/valkyrie_whip/valkyrie_whip_base.fbx",
+          "finisher": "ue5_handoff/fighters/valkyrie_whip/valkyrie_whip_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/valkyrie_whip/valkyrie_whip_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/valkyrie_whip/textures",
+        "textureFiles": [
+          "fml_war_basecolor.png",
+          "fml_war_normal.png",
+          "valkyrie_whip_glb_Valkyrie_Emission_GLTF.png"
+        ],
+        "jointCount": 32,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand.L",
+          "handRight": "Hand.R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [
+            "Whip_Bone_01",
+            "Whip_Bone_02",
+            "Whip_Bone_03",
+            "Whip_Bone_04",
+            "Whip_Bone_05",
+            "Whip_Bone_06"
+          ],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK.L",
+            "Foot_IK.R",
+            "Knee_Pole.L",
+            "Knee_Pole.R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle.L",
+            "UpperArm.L",
+            "Forearm.L",
+            "Hand.L",
+            "Clavicle.R",
+            "UpperArm.R",
+            "Forearm.R",
+            "Hand.R",
+            "Whip_Bone_01",
+            "Whip_Bone_02",
+            "Whip_Bone_03",
+            "Whip_Bone_04",
+            "Whip_Bone_05",
+            "Whip_Bone_06",
+            "Neck",
+            "Head",
+            "Thigh.L",
+            "Shin.L",
+            "Foot.L",
+            "Toe.L",
+            "Thigh.R",
+            "Shin.R",
+            "Foot.R",
+            "Toe.R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Pink electric crackle pulsing along Whip_Bone_01..06 chain.",
+        "base": "Sharp hot-pink whip crack trail with tip spark pop.",
+        "finisher": "Rotating pink plasma buildup coil on Hand.R launching a sweeping animated S-curve energy whip ribbon into the target with starburst electrical impact flash and concentric pink shockwave."
+      },
+      "sfxProfile": "whip_crack"
+    },
+    {
+      "id": "void_striker",
+      "rosterCode": "RW-05",
+      "displayName": "VOID STRIKER",
+      "subtitle": "SINGULARITY RONIN",
+      "archetype": "TECH / PRECISION",
+      "accentHex": "#9333EA",
+      "secondaryHex": "#E879F9",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "SINGULARITY STANCE",
+        "baseAttackName": "VOID PULSE",
+        "finisherName": "VOID PLASMA BARRAGE",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "base": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 54,
+        "impactFrameTimeMs": 2250,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_energy_beam",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_void_striker_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_void_striker_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_energy_beam",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_energy.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/void_striker/model.glb",
+        "glbSizeMB": 9.96,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/void_striker/void_striker_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/void_striker/void_striker_basic.fbx",
+          "base": "ue5_handoff/fighters/void_striker/void_striker_base.fbx",
+          "finisher": "ue5_handoff/fighters/void_striker/void_striker_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/void_striker/void_striker_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/void_striker/textures",
+        "textureFiles": [
+          "cybernetic_humanoid_3d_model_normal.png",
+          "void_striker_glb_Void_Armor_Emission_GLTF.png",
+          "void_striker_glb_cybernetic_humanoid_3d_model_basecolor.jpg",
+          "void_striker_glb_cybernetic_humanoid_3d_model_normal.jpg"
+        ],
+        "jointCount": 30,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand_L",
+          "handRight": "Hand_R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [
+            "Pod_LL",
+            "Pod_LR",
+            "Pod_UL",
+            "Pod_UR"
+          ],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK_L",
+            "Foot_IK_R",
+            "Knee_Pole_L",
+            "Knee_Pole_R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle_L",
+            "UpperArm_L",
+            "Forearm_L",
+            "Hand_L",
+            "Clavicle_R",
+            "UpperArm_R",
+            "Forearm_R",
+            "Hand_R",
+            "Neck",
+            "Head",
+            "Pod_LL",
+            "Pod_LR",
+            "Pod_UL",
+            "Pod_UR",
+            "Thigh_L",
+            "Shin_L",
+            "Foot_L",
+            "Toe_L",
+            "Thigh_R",
+            "Shin_R",
+            "Foot_R",
+            "Toe_R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Subtle violet wrist core glow on Hand.L/Hand.R.",
+        "base": "Crisp twin violet pulse darts firing from wrist emitters.",
+        "finisher": "4 glowing violet plasma intake rings orbiting Pod_UL/UR/LL/LR shoulder housings firing 4 synchronized white-violet energy beams directly into the opponent chest with radial shock rings."
+      },
+      "sfxProfile": "energy_beam"
+    },
+    {
+      "id": "hazard_juggernaut",
+      "rosterCode": "RW-06",
+      "displayName": "HAZARD JUGGERNAUT",
+      "subtitle": "BIO-REACTOR TITAN",
+      "archetype": "TANK / HEAVY",
+      "accentHex": "#84CC16",
+      "secondaryHex": "#BEF264",
+      "group": "legacy_6",
+      "moves": {
+        "stanceName": "HEAVY ADVANCE",
+        "baseAttackName": "ACID BASH",
+        "finisherName": "REACTOR MELTDOWN SLAM",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "base": {
+            "frames": 41,
+            "durationSec": 1.708
+          },
+          "finisher": {
+            "frames": 100,
+            "durationSec": 4.167
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 60,
+        "impactFrameTimeMs": 2500,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_heavy_metal",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_hazard_juggernaut_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_hazard_juggernaut_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_heavy_metal",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_heavy.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/hazard_juggernaut/model.glb",
+        "glbSizeMB": 15.02,
+        "glbClips": [
+          "basic",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/hazard_juggernaut/hazard_juggernaut_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/hazard_juggernaut/hazard_juggernaut_basic.fbx",
+          "base": "ue5_handoff/fighters/hazard_juggernaut/hazard_juggernaut_base.fbx",
+          "finisher": "ue5_handoff/fighters/hazard_juggernaut/hazard_juggernaut_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/hazard_juggernaut/hazard_juggernaut_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/hazard_juggernaut/textures",
+        "textureFiles": [
+          "4e4eb191-e5f5-435a-8967-e6c6ef58f1f5_basecolor.png",
+          "4e4eb191-e5f5-435a-8967-e6c6ef58f1f5_normal.png",
+          "Juggernaut_Emission_GLTF.png",
+          "steampunk_gatling_gun_3d_model_basecolor.jpg.png",
+          "steampunk_gatling_gun_3d_model_normal.jpg.png"
+        ],
+        "jointCount": 31,
+        "sockets": {
+          "root": "Root",
+          "pelvis": "Pelvis",
+          "torso": "Chest",
+          "handLeft": "Hand_L",
+          "handRight": "Hand_R",
+          "headPrimary": "Head",
+          "headSecondary": null,
+          "weaponOrWhip": [
+            "Weapon"
+          ],
+          "capeChains": [],
+          "allBones": [
+            "Root",
+            "Foot_IK_L",
+            "Foot_IK_R",
+            "Knee_Pole_L",
+            "Knee_Pole_R",
+            "Pelvis",
+            "Spine",
+            "Chest",
+            "Clavicle_L",
+            "UpperArm_L",
+            "Forearm_L",
+            "Hand_L",
+            "Clavicle_R",
+            "UpperArm_R",
+            "Forearm_R",
+            "Hand_R",
+            "Elbow_Pole_L",
+            "Elbow_Pole_R",
+            "Neck",
+            "Head",
+            "Thigh_L",
+            "Shin_L",
+            "Foot_L",
+            "Toe_L",
+            "Thigh_R",
+            "Shin_R",
+            "Foot_R",
+            "Toe_R",
+            "Weapon",
+            "Hand_IK_L",
+            "Hand_IK_R"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Toxic green reactor mist drifting off canisters and arm vents.",
+        "base": "Heavy weapon swing with toxic green muzzle discharge.",
+        "finisher": "Boiling lime-green reactor surge aura culminating in an expanding caustic acid shockwave dome, wide green ground shockwave ring, and low toxic mist particle burst."
+      },
+      "sfxProfile": "heavy_metal"
+    },
+    {
+      "id": "crimson_sovereign",
+      "rosterCode": "RW-07",
+      "displayName": "CRIMSON SOVEREIGN",
+      "subtitle": "PHOENIX WARLORD",
+      "archetype": "AERIAL / COMBO",
+      "accentHex": "#E63946",
+      "secondaryHex": "#F59E0B",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "SOVEREIGN GUARD",
+        "baseAttackName": "PHOENIX BACKFIST",
+        "finisherName": "SOLAR PHOENIX CYCLONE",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 73,
+            "durationSec": 3.042
+          },
+          "base": {
+            "frames": 42,
+            "durationSec": 1.75
+          },
+          "finisher": {
+            "frames": 105,
+            "durationSec": 4.375
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 58,
+        "impactFrameTimeMs": 2417,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_blade_arc",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_crimson_sovereign_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_crimson_sovereign_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_blade_arc",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_blade.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/crimson_sovereign/model.glb",
+        "glbSizeMB": 15.4,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/crimson_sovereign/crimson_sovereign_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/crimson_sovereign/crimson_sovereign_basic.fbx",
+          "base": "ue5_handoff/fighters/crimson_sovereign/crimson_sovereign_base.fbx",
+          "finisher": "ue5_handoff/fighters/crimson_sovereign/crimson_sovereign_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/crimson_sovereign/crimson_sovereign_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/crimson_sovereign/textures",
+        "textureFiles": [
+          "crimson_sovereign_BaseColor.png",
+          "crimson_sovereign_Emission.png",
+          "crimson_sovereign_Metallic.png",
+          "crimson_sovereign_Normal.png",
+          "crimson_sovereign_Roughness.png"
+        ],
+        "jointCount": 34,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [
+            "cape_c_01",
+            "cape_c_02",
+            "cape_c_03",
+            "cape_c_04",
+            "cape_l_01",
+            "cape_l_02",
+            "cape_l_03",
+            "cape_l_04",
+            "cape_r_01",
+            "cape_r_02",
+            "cape_r_03",
+            "cape_r_04"
+          ],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "cape_c_01",
+            "cape_c_02",
+            "cape_c_03",
+            "cape_c_04",
+            "cape_l_01",
+            "cape_l_02",
+            "cape_l_03",
+            "cape_l_04",
+            "cape_r_01",
+            "cape_r_02",
+            "cape_r_03",
+            "cape_r_04",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Floating crimson-gold embers rising off shoulders and cape chains (cape_c/l/r_01..04).",
+        "base": "Flaming sweeping kick ribbon followed by a blazing backfist flare burst.",
+        "finisher": "Twin burning phoenix wings unfurling from spine_02, dual rotating gold-crimson solar halos, ascending fire tornado spiral, expanding floor shockwave, and ember storm."
+      },
+      "sfxProfile": "blade_arc"
+    },
+    {
+      "id": "frost_colossus",
+      "rosterCode": "RW-08",
+      "displayName": "FROST COLOSSUS",
+      "subtitle": "CRYO-TITAN BREAKER",
+      "archetype": "HEAVY / CONTROL",
+      "accentHex": "#38BDF8",
+      "secondaryHex": "#E0F2FE",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "GLACIAL BRACE",
+        "baseAttackName": "CRYO SHARD CLEAVE",
+        "finisherName": "PERMAFROST MONOLITH",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 81,
+            "durationSec": 3.375
+          },
+          "base": {
+            "frames": 46,
+            "durationSec": 1.917
+          },
+          "finisher": {
+            "frames": 110,
+            "durationSec": 4.583
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 62,
+        "impactFrameTimeMs": 2583,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_ice_shatter",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_frost_colossus_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_frost_colossus_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_ice_shatter",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_ice.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/frost_colossus/model.glb",
+        "glbSizeMB": 16.09,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/frost_colossus/frost_colossus_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/frost_colossus/frost_colossus_basic.fbx",
+          "base": "ue5_handoff/fighters/frost_colossus/frost_colossus_base.fbx",
+          "finisher": "ue5_handoff/fighters/frost_colossus/frost_colossus_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/frost_colossus/frost_colossus_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/frost_colossus/textures",
+        "textureFiles": [
+          "frost_colossus_BaseColor.png",
+          "frost_colossus_Emission.png",
+          "frost_colossus_Metallic.png",
+          "frost_colossus_Normal.png",
+          "frost_colossus_Roughness.png"
+        ],
+        "jointCount": 22,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Cold cryo mist venting from left/right shoulder exhausts.",
+        "base": "Icy sweep trail ejecting 22 crystalline frost shards forward.",
+        "finisher": "Core burst ring, swirling blizzard vortex funnel, jagged frost-line crack shooting along the bridge deck, colossal ice monolith eruption, floor mist, and 44 shattering ice shards."
+      },
+      "sfxProfile": "ice_shatter"
+    },
+    {
+      "id": "amethyst_wraith",
+      "rosterCode": "RW-09",
+      "displayName": "AMETHYST WRAITH",
+      "subtitle": "ECLIPSE SOVEREIGN",
+      "archetype": "ZONER / GRAVITY",
+      "accentHex": "#A855F7",
+      "secondaryHex": "#C084FC",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "RUNIC HOVER",
+        "baseAttackName": "VOID DART VOLLEY",
+        "finisherName": "ECLIPSE OBELISK COLLAPSE",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 85,
+            "durationSec": 3.542
+          },
+          "base": {
+            "frames": 38,
+            "durationSec": 1.583
+          },
+          "finisher": {
+            "frames": 115,
+            "durationSec": 4.792
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 64,
+        "impactFrameTimeMs": 2667,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_void_crystal",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_amethyst_wraith_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_amethyst_wraith_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_void_crystal",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_energy.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/amethyst_wraith/model.glb",
+        "glbSizeMB": 16.4,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/amethyst_wraith/amethyst_wraith_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/amethyst_wraith/amethyst_wraith_basic.fbx",
+          "base": "ue5_handoff/fighters/amethyst_wraith/amethyst_wraith_base.fbx",
+          "finisher": "ue5_handoff/fighters/amethyst_wraith/amethyst_wraith_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/amethyst_wraith/amethyst_wraith_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/amethyst_wraith/textures",
+        "textureFiles": [
+          "amethyst_wraith_BaseColor.png",
+          "amethyst_wraith_Emission.png",
+          "amethyst_wraith_Metallic.png",
+          "amethyst_wraith_Normal.png",
+          "amethyst_wraith_Roughness.png"
+        ],
+        "jointCount": 34,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [
+            "cape_c_01",
+            "cape_c_02",
+            "cape_c_03",
+            "cape_c_04",
+            "cape_l_01",
+            "cape_l_02",
+            "cape_l_03",
+            "cape_l_04",
+            "cape_r_01",
+            "cape_r_02",
+            "cape_r_03",
+            "cape_r_04"
+          ],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "cape_c_01",
+            "cape_c_02",
+            "cape_c_03",
+            "cape_c_04",
+            "cape_l_01",
+            "cape_l_02",
+            "cape_l_03",
+            "cape_l_04",
+            "cape_r_01",
+            "cape_r_02",
+            "cape_r_03",
+            "cape_r_04",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Orbiting violet rune rings circling hand_l and hand_r.",
+        "base": "3 homing amethyst void darts with glowing ribbon tails.",
+        "finisher": "Giant dark eclipse halo behind torso, imploding violet gravity sphere at center, 5 levitating amethyst obelisks slamming down around the target, shockwave ring, and gravity dust burst."
+      },
+      "sfxProfile": "void_crystal"
+    },
+    {
+      "id": "cyber_oni",
+      "rosterCode": "RW-10",
+      "displayName": "CYBER ONI",
+      "subtitle": "DEMON-FRAME BRAWLER",
+      "archetype": "RUSHDOWN / STRIKER",
+      "accentHex": "#EF4444",
+      "secondaryHex": "#38BDF8",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "STEAM ONI GUARD",
+        "baseAttackName": "SONIC DEMON FIST",
+        "finisherName": "CRIMSON DRAGON UPPERCUT",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 65,
+            "durationSec": 2.708
+          },
+          "base": {
+            "frames": 36,
+            "durationSec": 1.5
+          },
+          "finisher": {
+            "frames": 102,
+            "durationSec": 4.25
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 56,
+        "impactFrameTimeMs": 2333,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_martial_steam",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_cyber_oni_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_cyber_oni_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_martial_steam",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_heavy.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/cyber_oni/model.glb",
+        "glbSizeMB": 13.37,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/cyber_oni/cyber_oni_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/cyber_oni/cyber_oni_basic.fbx",
+          "base": "ue5_handoff/fighters/cyber_oni/cyber_oni_base.fbx",
+          "finisher": "ue5_handoff/fighters/cyber_oni/cyber_oni_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/cyber_oni/cyber_oni_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/cyber_oni/textures",
+        "textureFiles": [
+          "cyber_oni_BaseColor.png",
+          "cyber_oni_Emission.png",
+          "cyber_oni_Metallic.png",
+          "cyber_oni_Normal.png",
+          "cyber_oni_Roughness.png"
+        ],
+        "jointCount": 22,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Twin red-lit pressure steam jets venting from left/right shoulder collars.",
+        "base": "Double sonic compression rings with crackling crimson arcs on punch.",
+        "finisher": "High-voltage charge arcs, 2 translucent speed afterimage ghosts, cracked volcanic ground fissures, spiraling crimson dragon helix ribbon, and rising uppercut lightning arcs."
+      },
+      "sfxProfile": "martial_steam"
+    },
+    {
+      "id": "chrome_kinetic",
+      "rosterCode": "RW-11",
+      "displayName": "CHROME KINETIC",
+      "subtitle": "HYPER-RAIL VANGUARD",
+      "archetype": "SPEED / RAILGUN",
+      "accentHex": "#7DD3FC",
+      "secondaryHex": "#CBD5E1",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "ZERO-DRAG STANCE",
+        "baseAttackName": "SONIC HOOK BURST",
+        "finisherName": "TRIPLE MACH RAILGUN",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 57,
+            "durationSec": 2.375
+          },
+          "base": {
+            "frames": 38,
+            "durationSec": 1.583
+          },
+          "finisher": {
+            "frames": 108,
+            "durationSec": 4.5
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 60,
+        "impactFrameTimeMs": 2500,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_railgun_kinetic",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_chrome_kinetic_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_chrome_kinetic_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_railgun_kinetic",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_kinetic.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/chrome_kinetic/model.glb",
+        "glbSizeMB": 13.51,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/chrome_kinetic/chrome_kinetic_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/chrome_kinetic/chrome_kinetic_basic.fbx",
+          "base": "ue5_handoff/fighters/chrome_kinetic/chrome_kinetic_base.fbx",
+          "finisher": "ue5_handoff/fighters/chrome_kinetic/chrome_kinetic_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/chrome_kinetic/chrome_kinetic_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/chrome_kinetic/textures",
+        "textureFiles": [
+          "chrome_kinetic_BaseColor.png",
+          "chrome_kinetic_Emission.png",
+          "chrome_kinetic_Metallic.png",
+          "chrome_kinetic_Normal.png",
+          "chrome_kinetic_Roughness.png"
+        ],
+        "jointCount": 22,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Crisp icy-chrome chest core glint pulse.",
+        "base": "Curved kinetic hook ribbon trail and sharp sonic pop ring.",
+        "finisher": "3 aligned magnetic railgun coils charging forward, triple white-cyan Mach-cone shockwaves erupting along the beam axis, whipping electric arcs, carved ground trench, and 26 flying debris chunks."
+      },
+      "sfxProfile": "railgun_kinetic"
+    },
+    {
+      "id": "solar_centurion",
+      "rosterCode": "RW-12",
+      "displayName": "SOLAR CENTURION",
+      "subtitle": "HELIOS AEGIS KNIGHT",
+      "archetype": "MID-RANGE / ARTILLERY",
+      "accentHex": "#FACC15",
+      "secondaryHex": "#FEF08A",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "AEGIS GLYPH GUARD",
+        "baseAttackName": "HELIOS LANCE THRUST",
+        "finisherName": "ZENITH SOLAR BARRAGE",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 73,
+            "durationSec": 3.042
+          },
+          "base": {
+            "frames": 42,
+            "durationSec": 1.75
+          },
+          "finisher": {
+            "frames": 116,
+            "durationSec": 4.833
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 66,
+        "impactFrameTimeMs": 2750,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_solar_lance",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_solar_centurion_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_solar_centurion_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_solar_lance",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_solar.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/solar_centurion/model.glb",
+        "glbSizeMB": 15.63,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/solar_centurion/solar_centurion_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/solar_centurion/solar_centurion_basic.fbx",
+          "base": "ue5_handoff/fighters/solar_centurion/solar_centurion_base.fbx",
+          "finisher": "ue5_handoff/fighters/solar_centurion/solar_centurion_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/solar_centurion/solar_centurion_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/solar_centurion/textures",
+        "textureFiles": [
+          "solar_centurion_BaseColor.png",
+          "solar_centurion_Emission.png",
+          "solar_centurion_Metallic.png",
+          "solar_centurion_Normal.png",
+          "solar_centurion_Roughness.png"
+        ],
+        "jointCount": 22,
+        "sockets": {
+          "root": "root_bone",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "head",
+          "headSecondary": null,
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "root_bone",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "neck_01",
+            "head",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Slowly orbiting golden glyph halo behind shoulders.",
+        "base": "Hard-light golden buckler shield flash paired with a piercing solar spear thrust.",
+        "finisher": "Sky-high golden portal ring pouring sunbeams onto a glowing floor rune circle, 6 raining solar lances slamming down, massive central javelin starburst detonation, and radiant shard burst."
+      },
+      "sfxProfile": "solar_lance"
+    },
+    {
+      "id": "twin_inferno",
+      "rosterCode": "RW-13",
+      "displayName": "TWIN INFERNO",
+      "subtitle": "DUAL-CORE CATACLYSM",
+      "archetype": "BOSS / SIEGE",
+      "accentHex": "#FF4500",
+      "secondaryHex": "#F59E0B",
+      "group": "new_7",
+      "moves": {
+        "stanceName": "DUAL-MAW IDLE",
+        "baseAttackName": "SLAG FISSURE SLAM",
+        "finisherName": "TWIN CONVERGING ERUPTION",
+        "fps": 24,
+        "clips": {
+          "basic": {
+            "frames": 89,
+            "durationSec": 3.708
+          },
+          "base": {
+            "frames": 46,
+            "durationSec": 1.917
+          },
+          "finisher": {
+            "frames": 116,
+            "durationSec": 4.833
+          },
+          "defeat": {
+            "frames": 40,
+            "durationSec": 1.667
+          }
+        },
+        "impactFrame": 68,
+        "impactFrameTimeMs": 2833,
+        "metaSoundCues": {
+          "whoosh": "/Game/RoboWars/Audio/MetaSounds/MS_Common_Whoosh",
+          "chargeRiser": "/Game/RoboWars/Audio/MetaSounds/MS_Riser_heavy_metal",
+          "baseHit": "/Game/RoboWars/Audio/MetaSounds/MS_twin_inferno_BaseHit",
+          "finisherDischarge": "/Game/RoboWars/Audio/MetaSounds/MS_twin_inferno_FinisherDischarge",
+          "koImpact": "/Game/RoboWars/Audio/MetaSounds/MS_KO_heavy_metal",
+          "victorySting": "/Game/RoboWars/Audio/MetaSounds/MS_Common_VictorySting",
+          "webSampleOverrides": {
+            "whoosh": "/audio/sfx/whoosh.wav",
+            "chargeRiser": "/audio/sfx/charge_riser.wav",
+            "baseHit": "/audio/sfx/hit_fire.wav",
+            "koImpact": "/audio/sfx/ko_impact.wav",
+            "victorySting": "/audio/sfx/victory_sting.wav"
+          }
+        }
+      },
+      "assets": {
+        "glbPath": "/fighters/twin_inferno/model.glb",
+        "glbSizeMB": 16.06,
+        "glbClips": [
+          "basic",
+          "base",
+          "finisher",
+          "defeat"
+        ],
+        "ueSkeletalFbx": "ue5_handoff/fighters/twin_inferno/twin_inferno_skeletal.fbx",
+        "ueAnimFbxs": {
+          "basic": "ue5_handoff/fighters/twin_inferno/twin_inferno_basic.fbx",
+          "base": "ue5_handoff/fighters/twin_inferno/twin_inferno_base.fbx",
+          "finisher": "ue5_handoff/fighters/twin_inferno/twin_inferno_finisher.fbx",
+          "defeat": "ue5_handoff/fighters/twin_inferno/twin_inferno_defeat.fbx"
+        },
+        "ueTexturesDir": "ue5_handoff/fighters/twin_inferno/textures",
+        "textureFiles": [
+          "twin_inferno_BaseColor.png",
+          "twin_inferno_Emission.png",
+          "twin_inferno_Metallic.png",
+          "twin_inferno_Normal.png",
+          "twin_inferno_Roughness.png"
+        ],
+        "jointCount": 24,
+        "sockets": {
+          "root": "root",
+          "pelvis": "pelvis",
+          "torso": "spine_02",
+          "handLeft": "hand_l",
+          "handRight": "hand_r",
+          "headPrimary": "Head_L",
+          "headSecondary": "Head_R",
+          "weaponOrWhip": [],
+          "capeChains": [],
+          "allBones": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "Neck_L",
+            "Head_L",
+            "Neck_R",
+            "Head_R",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "toe_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "toe_r"
+          ]
+        }
+      },
+      "niagaraVfxSpec": {
+        "stance": "Independent Neck_L/Head_L and Neck_R/Head_R breathing glow with rising magma embers.",
+        "base": "Ground fissure lava crack erupting forward with flying slag sparks.",
+        "finisher": "Dual crown flames erupting on Head_L & Head_R with jumping skull arcs, 2 converging molten core/crimson-jacket beams meeting at the target crater, obsidian volcano geyser eruption, smoke ring, and flying debris."
+      },
+      "sfxProfile": "heavy_metal"
+    }
+  ],
+  "audioEngine": {
+    "mode": "layered_combat_sfx_no_voice",
+    "voiceAnnouncerRemoved": true,
+    "webDropInDir": "public/audio/sfx/",
+    "sampleOverrides": [
+      "whoosh.wav",
+      "charge_riser.wav",
+      "hit_heavy.wav",
+      "hit_blade.wav",
+      "hit_energy.wav",
+      "hit_ice.wav",
+      "hit_whip.wav",
+      "hit_fire.wav",
+      "hit_kinetic.wav",
+      "hit_solar.wav",
+      "ko_impact.wav",
+      "victory_sting.wav"
+    ],
+    "masterBus": {
+      "compressor": {
+        "thresholdDb": -14,
+        "kneeDb": 12,
+        "ratio": 6,
+        "attackSec": 0.003,
+        "releaseSec": 0.14
+      },
+      "limiter": {
+        "thresholdDb": -1.5,
+        "kneeDb": 2,
+        "ratio": 20,
+        "attackSec": 0.001,
+        "releaseSec": 0.06
+      },
+      "reverb": {
+        "type": "dark_steel_bridge_ir",
+        "tailSec": 1.05,
+        "wetMix": 0.18
+      },
+      "sampleVariation": {
+        "pitchPct": 4,
+        "gainPct": 4
+      }
+    },
+    "ue5Target": "MetaSounds / Sequencer Combat SFX Bus (No Voiceovers)",
+    "beatTimingsMs": {
+      "announceBaseMs": 600,
+      "announceFinisherMs": 1100
+    }
+  }
+}
